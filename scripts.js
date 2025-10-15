@@ -6,12 +6,12 @@ function cuadrado(x) {
 function mostrarCuadrado() {
     const numero = document.getElementById('numeroCuadrado').value;
     const resultado = cuadrado(numero);
-    document.getElementById('resultadoCuadrado').innerHTML = 
+    document.getElementById('resultadoCuadrado').innerHTML =
         `El cuadrado de ${numero} es ${resultado}`;
 }
 
 // 2. Función expresiva
-const potencia = function(base, exponente) {
+const potencia = function (base, exponente) {
     let resultado = 1;
     for (let i = 0; i < exponente; i++) {
         resultado *= base;
@@ -23,7 +23,7 @@ function mostrarPotencia() {
     const base = document.getElementById('base').value;
     const exponente = document.getElementById('exponente').value;
     const resultado = potencia(base, exponente);
-    document.getElementById('resultadoPotencia').innerHTML = 
+    document.getElementById('resultadoPotencia').innerHTML =
         `${base} elevado a ${exponente} = ${resultado}`;
 }
 
@@ -34,7 +34,7 @@ function mostrarDivision() {
     const dividendo = document.getElementById('dividendo').value;
     const divisor = document.getElementById('divisor').value;
     const resultado = dividir(dividendo, divisor);
-    document.getElementById('resultadoDivision').innerHTML = 
+    document.getElementById('resultadoDivision').innerHTML =
         `${dividendo} ÷ ${divisor} = ${resultado.toFixed(2)}`;
 }
 
@@ -44,7 +44,7 @@ function humus(factor) {
         const mensaje = `${cantidad * factor} ${unidad} de ${nombre}<br>`;
         document.getElementById('resultadoHummus').innerHTML += mensaje;
     };
-    
+
     document.getElementById('resultadoHummus').innerHTML = '';
     ingrediente(1, "lata", "garbanzos");
     ingrediente(0.5, "taza", "tahini");
@@ -79,7 +79,7 @@ function calcularFactorial() {
     const numero = document.getElementById('numeroFactorial').value;
     const resultado = factorial(numero);
 
-    document.getElementById('resultadoFactorial').innerHTML = 
+    document.getElementById('resultadoFactorial').innerHTML =
         `${numero}! = ${resultado}`;
 }
 
@@ -87,31 +87,94 @@ function calcularFactorial() {
 function cambiarSeccion(seccionId) {
     document.querySelectorAll('.seccion').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.boton-menu').forEach(btn => btn.classList.remove('active'));
-    
+
     document.getElementById(seccionId).classList.add('active');
     event.target.classList.add('active');
 }
 
-// Ejemplo 1: Obtener Personaje Aleatorio (Promesas)
 function obtenerPersonajeAleatoria() {
+    // Mostrar mensaje de carga
+    document.getElementById('simpsonQuoteResult').innerHTML = '<p>Cargando...</p>';
+
     const id = document.getElementById('personajeID').value;
-    fetch(`https://thesimpsonsapi.com/api/characters/${id}`)
+
+    setTimeout(() => {
+        fetch(`https://thesimpsonsapi.com/api/characters/${id}`)
+            .then(response => {
+                if (!response.ok) throw new Error('No se pudieron obtener los personajes');
+                return response.json();
+            })
+            .then(data => {
+                const character = data;
+                const html = `
+                    <h3>${character.name}</h3>
+                    <p>Ocupación: ${character.occupation}</p>
+                    <p>Frases: ${character.phrases}</p>
+                    <img src="https://cdn.thesimpsonsapi.com/500${character.portrait_path}" alt="${character.name}" class="img-simpson">
+                `;
+                document.getElementById('simpsonQuoteResult').innerHTML = html;
+            })
+            .catch(error => {
+                document.getElementById('simpsonQuoteResult').innerHTML = `Error: ${error.message}`;
+            });
+    }, 3000);
+}
+
+function obtenerEpisodio() {
+
+    const id = document.getElementById('episodeID').value;
+    fetch(`https://thesimpsonsapi.com/api/episodes/${id}`)
         .then(response => {
-            if (!response.ok) throw new Error('No se pudieron obtener los personajes');
+            if (!response.ok) throw new Error('No se pudieron obtener los episodios');
             return response.json();
         })
         .then(data => {
-            const character = data;
+            const episode = data;
             const html = `
-                <h3>${character.name}</h3>
-                <p>Ocupación: ${character.occupation}</p>
-                <p>Frases: ${character.phrases}</p>
-                <img src="https://cdn.thesimpsonsapi.com/500${character.portrait_path}" alt="${character.name}" class="img-simpson">
-            `;
-            document.getElementById('simpsonQuoteResult').innerHTML = html;
+                    <h3>${episode.name}</h3>
+                    <p>Sinopsis: ${episode.synopsis}</p>
+                    <img src="https://cdn.thesimpsonsapi.com/500${episode.image_path}" alt="${episode.name}" class="img-simpson">
+                `;
+            document.getElementById('simpsonEpisodeResult').innerHTML = html;
         })
         .catch(error => {
-            document.getElementById('simpsonQuoteResult').innerHTML = `Error: ${error.message}`;
+            document.getElementById('simpsonEpisodeResult').innerHTML = `Error: ${error.message}`;
+        });
+
+}
+
+function generarNuevaPaleta() {
+    const contenedor = document.getElementById('contenedorPaleta');
+
+    contenedor.innerHTML = '';
+
+    for (let i = 0; i < 5; i++) {
+
+        const colorAleatorio = generarColorHex();
+        const cuadrado = document.createElement('div');
+        cuadrado.className = 'cuadrado-color';
+        cuadrado.style.backgroundColor = colorAleatorio;
+        cuadrado.textContent = colorAleatorio;
+        cuadrado.addEventListener('click', function () {
+            copiarAlPortapapeles(colorAleatorio);
+        });
+        contenedor.appendChild(cuadrado);
+    }
+}
+
+function generarColorHex() {
+    const numeroAleatorio = Math.floor(Math.random() * 16777215);
+    const colorHex = '#' + numeroAleatorio.toString(16).padStart(6, '0').toUpperCase();
+    return colorHex;
+}
+
+function copiarAlPortapapeles(texto) {
+    navigator.clipboard.writeText(texto)
+        .then(() => {
+            alert(`Color ${texto} copiado al portapapeles ✓`);
+        })
+        .catch(err => {
+            console.error('Error al copiar:', err);
         });
 }
 
@@ -162,7 +225,7 @@ async function obtenerVariasCitas() {
 
 // Ejemplo 3: Obtener Otro Personaje Aleatorio (Fetch + Then)
 function otraCitaAleatoria() {
-   fetch('https://thesimpsonsapi.com/api/characters')
+    fetch('https://thesimpsonsapi.com/api/characters')
         .then(response => {
             if (!response.ok) throw new Error('No se pudieron obtener los personajes');
             return response.json();
@@ -188,17 +251,17 @@ function otraCitaAleatoria() {
 
 // Ejemplo 4: Buscar Personaje por Nombre (Async/Await)
 async function citaPorPersonaje() {
-   const characterName = document.getElementById('simpsonCharacterName').value.trim().toLowerCase();
+    const characterName = document.getElementById('simpsonCharacterName').value.trim().toLowerCase();
 
     try {
         const response = await fetch('https://thesimpsonsapi.com/api/characters');
         if (!response.ok) throw new Error('No se pudieron obtener los personajes');
-        
+
         const data = await response.json();
         const characters = data.results; // 👈 el array está en results
 
         // Filtrar personajes cuyo nombre contenga el texto ingresado
-        const foundCharacters = characters.filter(char => 
+        const foundCharacters = characters.filter(char =>
             char.name.toLowerCase().includes(characterName)
         );
 
